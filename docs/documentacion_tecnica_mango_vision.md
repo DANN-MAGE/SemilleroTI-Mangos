@@ -1,6 +1,6 @@
 # Detección Temprana de Enfermedades Fitopatológicas en Cultivos de Mango mediante Visión Artificial
 
-> **Documentación Técnica Principal — v1.2**
+> **Documentación Técnica Principal — v1.5**
 > Semillero TI · Ingeniería de Sistemas · Universidad Libre Seccional Barranquilla
 > Evento: EDESI XXIII 2026 · Nodo Atlántico · RedCOLSI
 
@@ -33,13 +33,13 @@ Este proyecto desarrolla un **prototipo funcional de bajo costo** para la detecc
 
 > **Nota sobre hardware:** El proyecto cuenta con una cámara de profundidad Intel RealSense D435, pero en esta versión del prototipo **no se hace uso de sus capacidades de profundidad**. La adquisición de imágenes se realiza únicamente a través del canal RGB estándar, evitando sobreprocesamiento innecesario en esta fase.
 
-**Alcance actual (v1.2):** clasificación binaria entre **mangos sanos** y **mangos enfermos**, sin distinción de enfermedad específica. Este enfoque simplificado prioriza la robustez del sistema en condiciones reales de campo antes de escalar hacia la identificación multi-clase de patologías (Antracnosis, Bacteriosis, Cenicilla).
+**Alcance actual (v1.5):** clasificación binaria entre **mangos sanos** y **mangos enfermos**, sin distinción de enfermedad específica. Este enfoque simplificado prioriza la robustez del sistema en condiciones reales de campo antes de escalar hacia la identificación multi-clase de patologías (Antracnosis, Bacteriosis, Cenicilla).
 
 | Atributo | Detalle |
 |---|---|
-| **Sensor principal** | Cámara RGB (Intel RealSense D435 en modo RGB, sin profundidad activa) |
+| **Sensor principal** | Cámara RGB (Intel RealSense D435 en modo RGB) o imágenes web |
 | **Modelo de IA** | YOLO26n (detección binaria: sano / enfermo) |
-| **Plataforma de inferencia** | Raspberry Pi 4 (edge computing, sin internet) |
+| **Plataforma de inferencia** | Raspberry Pi 4 (edge computing) o PC Servidor (API Local) |
 | **Tiempo de inferencia** | < 5 segundos por imagen |
 | **Enfermedades objetivo (futuro)** | Antracnosis, Bacteriosis, Cenicilla |
 
@@ -153,37 +153,28 @@ Hati y Singh (2023) destacan el papel del aprendizaje por transferencia en escen
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                  CAPA DE ADQUISICIÓN                    │
-│     Cámara RGB (Intel RealSense D435 — solo canal RGB)  │
-│              Stream RGB: 1280×720 @ 30fps               │
+│           CAPA DE ADQUISICIÓN Y PRESENTACIÓN            │
+│  - Interfaz Web de usuario (HTML, CSS, JS)              │
+│  - Subida de imágenes desde escritorio o móvil          │
+│  - Dashboard de historial con gráficos                  │
 └────────────────────────┬────────────────────────────────┘
-                         │ USB 3.0
+                         │ HTTP REST API
 ┌────────────────────────▼────────────────────────────────┐
-│               CAPA DE PREPROCESAMIENTO                  │
-│  - Captura de frame RGB con OpenCV                      │
-│  - Redimensionado al tamaño de entrada del modelo       │
-│  - Normalización de color básica                        │
+│                  CAPA DE BACKEND (API)                  │
+│  - FastAPI + Uvicorn Server                             │
+│  - Rutas de inferencia (/predict) y de historial        │
+│  - Registro en Base de Datos (SQLite)                   │
 └────────────────────────┬────────────────────────────────┘
-                         │
+                         │ Procesamiento
 ┌────────────────────────▼────────────────────────────────┐
-│            CAPA DE INFERENCIA — YOLO26n                 │
+│               CAPA DE IA — YOLO26n                      │
 │  Detección Binaria:                                     │
 │       ✅ MANGO SANO       🔴 MANGO ENFERMO              │
 │  Confianza mínima: 0.70                                 │
-│  Tiempo de inferencia objetivo: < 5 segundos            │
-└────────────────────────┬────────────────────────────────┘
-                         │
-┌────────────────────────▼────────────────────────────────┐
-│             CAPA DE PRESENTACIÓN                        │
-│  - Score de confianza y clase predicha                  │
-│  - Visualización con bounding box anotado               │
-│  - Registro de resultados en JSON local                 │
-│  - (Futuro) Dashboard móvil para agricultor             │
 └─────────────────────────────────────────────────────────┘
 
-      Plataforma de ejecución: Raspberry Pi 4 (8 GB RAM)
-      Sistema operativo: Raspberry Pi OS (64-bit)
-      Sin conectividad a internet requerida en campo
+      Plataforma de ejecución: Servidor Local / Edge (Raspberry Pi 4)
+      Arquitectura modular para fácil escalabilidad (v1.5)
 ```
 
 ---
@@ -194,21 +185,20 @@ Hati y Singh (2023) destacan el papel del aprendizaje por transferencia en escen
 
 | Componente | Especificación | Rol |
 |---|---|---|
-| **Intel RealSense D435** | Sensor RGB-D estéreo, 30fps — **usado solo en modo RGB** | Captura de imagen RGB |
-| **Raspberry Pi 4** | ARM Cortex-A72, 8 GB LPDDR4, USB 3.0 | Plataforma de inferencia en campo |
-| **Carcasa y soporte** | Impresión 3D / estructura modular | Montaje en campo |
-| **Batería portátil** | 20.000 mAh, salida 5V/3A | Autonomía en campo |
+| **Intel RealSense D435** | Sensor RGB-D estéreo, 30fps — **usado solo en modo RGB** | Captura de imagen en campo (Opcional en web) |
+| **PC Servidor / RPi 4** | Multicore CPU, min 8 GB RAM | Plataforma de alojamiento API y modelo |
+| **Dispositivo Cliente** | Smartphone / PC con Navegador | Visualización de la interfaz gráfica |
 
 ### 7.2 Software
 
 | Componente | Versión | Función |
 |---|---|---|
-| **Python** | 3.10+ | Lenguaje principal del pipeline |
-| **OpenCV** | 4.8+ | Captura de cámara, preprocesamiento y visualización |
+| **Python** | 3.10+ | Lenguaje principal de la API |
+| **FastAPI + Uvicorn** | Latest stable | Framework de la API REST y servidor web |
+| **SQLite** | Nativo de Python | Base de datos para persistencia de diagnósticos |
 | **YOLO26n** | Ultralytics | Modelo de detección binaria (sano / enfermo) |
-| **PyTorch** | 2.x (ARM build) | Backend de inferencia del modelo |
-| **NumPy** | Latest stable | Operaciones matriciales |
-| **Raspberry Pi OS** | 64-bit Bookworm | Sistema operativo de la plataforma de campo |
+| **Frontend** | HTML5, CSS3, JS | Interfaz de usuario dinámica interactiva |
+| **OpenCV / Pillow** | Latest stable | Preprocesamiento y dibujo de bounding boxes |
 
 ### 7.3 Conjuntos de datos
 
@@ -355,7 +345,8 @@ La evolución planificada del sistema es la siguiente:
 | Versión | Alcance de Detección | Estado |
 |---|---|---|
 | **v1.0** | Prueba de concepto — pipeline RGB básico | ✅ Completado |
-| **v1.2** | Detección binaria: Sano / Enfermo (YOLO26n) | 🔄 En curso |
+| **v1.2** | Detección binaria: Sano / Enfermo (YOLO26n) | ✅ Completado |
+| **v1.5** | Arquitectura Web API (FastAPI) + Interfaz gráfica + Persistencia | ✅ Completado |
 | **v2.0** | Detección multi-clase: Sano / Antracnosis / Bacteriosis / Cenicilla | 📋 Planificado |
 | **v3.0** | Detección multi-cultivo: Mango, Plátano, Aguacate, Maíz | 📋 Planificado |
 | **v4.0** | Integración con UAV (dron) + aplicación móvil para agricultor | 📋 Planificado |

@@ -1,23 +1,26 @@
-# 🥭 SemilleroTI — Detección de Mangos con YOLO
+# 🥭 SemilleroTI — Detección de Mangos con YOLO y API FastAPI
 
-Proyecto de visión artificial para la detección y clasificación de mangos usando el modelo **YOLOv26n** (ultralytics). Desarrollado en el marco del **Semillero de Tecnología e Innovación**.
+Proyecto de visión artificial para la detección temprana de enfermedades en mangos utilizando el modelo **YOLOv26n** (Ultralytics) y una interfaz web soportada por **FastAPI**. Desarrollado en el marco del **Semillero de Tecnología e Innovación**.
 
 ---
 
-## 📁 Estructura del proyecto
+## 📁 Estructura del Proyecto
 
-```
+```text
 SemilleroTI-Mangos/
-├── main.py                  # Script principal de inferencia
+├── api/                     # Rutas y configuración de la API FastAPI
+│   ├── main.py              # Punto de entrada del servidor
+│   └── routers/             # Endpoints (inferencia, historial)
+├── core/                    # Configuraciones principales y Base de datos
+│   ├── config.py            # Rutas y variables globales
+│   └── database.py          # Conexión y gestión de SQLite
+├── docs/                    # Documentación técnica
+├── models/                  # Modelos entrenados (best.pt)
+├── static/                  # Interfaz gráfica (HTML, CSS, JS)
+├── data/                    # Imágenes subidas y procesadas
+├── mango_detecciones.db     # Base de datos local SQLite (generada automáticamente)
 ├── requirements.txt         # Dependencias del proyecto
-├── MangosDataset/           # Dataset de imágenes (ignorado por Git)
-├── Yolo26n-model/
-│   ├── Entrenamiento-1/
-│   │   ├── Modelos-pesos/   # Pesos entrenados (best.pt, last.pt)
-│   │   ├── Evaluacion/      # Métricas y resultados de evaluación
-│   │   └── resultados/      # Gráficas del entrenamiento
-│   └── test/                # Imágenes de prueba
-└── .venv/                   # Entorno virtual (ignorado por Git)
+└── README.md                # Este archivo
 ```
 
 ---
@@ -29,43 +32,48 @@ SemilleroTI-Mangos/
 
 ---
 
-## 🚀 Instalación
+## 🚀 Instalación y Ejecución
 
-```bash
-# 1. Crear entorno virtual
+**1. Crear y activar el entorno virtual:**
+```powershell
 python -m venv .venv
-
-# 2. Activar entorno virtual (Windows)
 .venv\Scripts\activate
+```
 
-# 3. Instalar dependencias
+**2. Instalar dependencias:**
+```powershell
 pip install -r requirements.txt
 ```
 
----
-
-## ▶️ Uso
-
-```bash
-python main.py
+**3. Lanzar el servidor:**
+Estando en la carpeta raíz del proyecto, ejecuta Uvicorn usando el módulo de Python:
+```powershell
+python -m uvicorn api.main:app --reload
 ```
 
-El script carga el modelo entrenado (`Yolo26n-model/Entrenamiento-1/Modelos-pesos/best.pt`), analiza la imagen de prueba y muestra los resultados en una ventana emergente. Las detecciones anotadas se guardan automáticamente en `runs/detect/`.
+**4. Usar la aplicación:**
+Abre tu navegador web y dirígete a: **[http://localhost:8000](http://localhost:8000)**
 
-> Para cambiar la imagen analizada, edita la variable `IMG_PATH` en `main.py`.
+*(La API expone la documentación interactiva en `http://localhost:8000/docs`)*
 
 ---
 
-## 🧠 Modelo
+## 🧠 Arquitectura
 
-| Parámetro       | Valor                        |
-|-----------------|------------------------------|
-| Arquitectura    | YOLOv26n (ultralytics)        |
-| Entrenamiento   | Entrenamiento-1              |
-| Pesos usados    | `best.pt`                    |
+El sistema ha sido actualizado a la versión **v1.5** para integrar una arquitectura Web moderna que facilita el diagnóstico remoto o en dispositivos centralizados.
+
+| Capa | Tecnología | Función |
+|---|---|---|
+| **IA / Visión** | YOLOv26n (Ultralytics) | Detección de mangos (sanos/enfermos) |
+| **Backend** | FastAPI + Python | Gestión de subida de imágenes e inferencia |
+| **Base de Datos** | SQLite | Registro persistente del historial de diagnósticos |
+| **Frontend** | HTML5, CSS, Vanilla JS | Interfaz gráfica amigable y responsiva |
+
+> Para detalles sobre la investigación, el modelo y la justificación técnica, consulta la **Documentación Técnica Principal** dentro de la carpeta `docs/`.
 
 ---
 
 ## 👥 Equipo
 
-Semillero de Tecnología e Innovación — 2026
+Semillero de Tecnología e Innovación — 2026  
+Universidad Libre Seccional Barranquilla

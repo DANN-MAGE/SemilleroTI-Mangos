@@ -1,6 +1,6 @@
 # 🥭 SemilleroTI — Detección de Mangos con YOLO
 
-Proyecto de visión artificial para la detección y clasificación de mangos usando el modelo **YOLOv8n** (ultralytics). Desarrollado en el marco del **Semillero de Tecnología e Innovación**.
+Proyecto de visión artificial para la detección y clasificación de mangos usando el modelo **YOLOv26n** (ultralytics). Desarrollado en el marco del **Semillero de Tecnología e Innovación**.
 
 ---
 
@@ -60,7 +60,7 @@ El script carga el modelo entrenado (`Yolo26n-model/Entrenamiento-1/Modelos-peso
 
 | Parámetro       | Valor                        |
 |-----------------|------------------------------|
-| Arquitectura    | YOLOv8n (ultralytics)        |
+| Arquitectura    | YOLOv26n (ultralytics)        |
 | Entrenamiento   | Entrenamiento-1              |
 | Pesos usados    | `best.pt`                    |
 

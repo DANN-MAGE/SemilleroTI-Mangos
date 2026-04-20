@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ambar — Detección Inteligente para el Agro Colombiano</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Fondo de página con la imagen real -->
+    <div class="page-bg" aria-hidden="true">
+        <img src="/static/assets/backgroud.png" alt="Background" class="page-bg__img">
+    </div>
+
+    <!-- Header con el banner de fondo y el título -->
+    <header class="site-header">
+        <img src="/static/assets/banner.png" alt="Ambar Banner" class="header-banner">
+        <div class="header-content">
+          <div class="header-brand">
+            <img src="/static/assets/mangoSano.png" class="brand-icon" alt="Icono Mango">
+            <h1 class="brand-name">Ambar</h1>
+          </div>
+          <p class="brand-tagline">Detección Inteligente para el Agro Colombiano</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="dashboard-grid">
+      <!-- PANEL 1: Configuración (Fila 1, Col 1) -->
+      <section class="panel">
+        <h2 class="section-title">Configuración de Entrada</h2>
+        
+        <div class="source-selector">
+          <button class="source-btn" id="btn-camera" data-source="camera">
+            <img src="/static/assets/camaraStreaming.png" alt="Cámara" class="source-icon">
+            <span class="source-btn__label">Cámara en Vivo</span>
+          </button>
+
+          <button class="source-btn" id="btn-upload-video" data-source="video">
+            <img src="/static/assets/videoIcono.png" alt="Subir Video" class="source-icon">
+            <span class="source-btn__label">Subir Video</span>
+          </button>
+          
+          <button class="source-btn" id="btn-upload-image" data-source="image">
+            <img src="/static/assets/subirImagen.png" alt="Subir Imagen" class="source-icon">
+            <span class="source-btn__label">Subir Imagen</span>
+          </button>
+        </div>
+        
+        <!-- Input files ocultos -->
+        <input type="file" id="input-video" accept="video/mp4,video/avi" hidden>
+        <input type="file" id="input-image" accept="image/jpeg,image/png" hidden>
+      </section>
+
+      <!-- PANEL 3: Resultados (Fila 1, Col 2) -->
+      <section class="panel">
+        <h2 class="section-title">Resultados en Vivo</h2>
+        <div class="stats-grid">
+          <div class="stat-card stat-card--sano">
+            <div class="stat-main">
+              <span class="stat-number" id="count-sano">0</span>
+              <div class="stat-donut">
+                <img src="/static/assets/mangoSano.png" alt="Mango Sano" style="width: 100%; height: 100%; object-fit: contain;">
+              </div>
+            </div>
+            <div class="stat-label">Sanos detectados</div>
+          </div>
+          
+          <div class="stat-card stat-card--enfermo">
+            <div class="stat-main">
+              <span class="stat-number" id="count-enfermo">0</span>
+              <div class="stat-donut">
+                <img src="/static/assets/mangoEnfermo.png" alt="Mango Enfermo" style="width: 100%; height: 100%; object-fit: contain;">
+              </div>
+            </div>
+            <div class="stat-label">Enfermos detectados</div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: Vista de Entrada (Fila 2, Col 1) -->
+      <section class="panel">
+        <h2 class="section-title">Vista de Entrada</h2>
+        <div class="video-wrapper">
+          <div id="placeholder" class="placeholder-text">Selecciona una fuente de entrada para iniciar...</div>
+          <img id="video-stream" src="" style="display:none;" alt="Video Stream">
+          <div class="video-controls" id="video-controls" style="display: none;">
+            <button class="ctrl-btn">▶</button>
+            <span class="video-time">00:00 / 00:00</span>
+            <input type="range" class="progress-bar" value="0" max="100">
+            <span class="quality-badge">Calidad: Auto ▾</span>
+            <button class="ctrl-btn">🔊</button>
+            <button class="ctrl-btn">⛶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 4: Historial (Fila 2, Col 2) -->
+      <section class="panel">
+        <h2 class="section-title">Historial Reciente de Sesiones</h2>
+        
+        <div class="table-container">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Total</th>
+                <th>Sanos</th>
+                <th>Enfermos</th>
+              </tr>
+            </thead>
+            <tbody id="history-body">
+              <!-- Llenado con JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="history-footer">
+          <div class="pagination-controls">
+            <button id="btn-prev-page" class="btn-page">Anterior</button>
+            <span id="page-info">Pág 1/1</span>
+            <button id="btn-next-page" class="btn-page">Siguiente</button>
+          </div>
+          <div class="history-actions">
+            <button class="btn-history-action" id="btn-refresh-history">↻</button>
+            <button class="btn-history-action btn-history-action--danger" id="btn-delete-last">Borrar Último</button>
+            <button class="btn-history-action btn-history-action--danger-solid" id="btn-delete-all">Limpiar Historial</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      Ambar Labs &copy; 2026
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
